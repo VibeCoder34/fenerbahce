@@ -21,8 +21,8 @@ export default function FullscreenGallery({ colorVariant }: FullscreenGalleryPro
   ]
 
   const navyImages = [
-    { src: "/images/img1.png", alt: "Essential - Lacivert - View 1" },
-    { src: "/images/img2.png", alt: "Essential - Lacivert - View 2" },
+    { src: "/images/img2.png", alt: "Essential - Lacivert - View 1" },
+    { src: "/images/img1.png", alt: "Essential - Lacivert - View 2" },
   ]
 
   const images = colorVariant === "white" ? whiteImages : navyImages

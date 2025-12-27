@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Heart, ZoomIn } from "lucide-react"
 import SizeChart from "@/components/SizeChart"
 import { motion, AnimatePresence } from "framer-motion"
+import { useCart } from "@/contexts/CartContext"
+import { useWishlist } from "@/contexts/WishlistContext"
+import { Toast } from "@/components/ui/toast"
 import {
   Dialog,
   DialogContent,
@@ -17,16 +20,21 @@ import {
 type ColorVariant = "white" | "navy"
 
 export default function ProductHero() {
+  const { addItem } = useCart()
+  const { toggleItem, isInWishlist } = useWishlist()
   const [selectedColor, setSelectedColor] = useState<ColorVariant>("navy")
   const [selectedImage, setSelectedImage] = useState(0)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [isZoomed, setIsZoomed] = useState(false)
   const [zoomPosition, setZoomPosition] = useState({ x: 0, y: 0 })
+  const [isAdding, setIsAdding] = useState(false)
+  const [showToast, setShowToast] = useState(false)
+  const [showWishlistToast, setShowWishlistToast] = useState(false)
 
   // Product images by color variant
   const navyImages = [
-    { src: "/images/img1.png", alt: "Essential Sweatshirt - Lacivert - View 1" },
-    { src: "/images/img2.png", alt: "Essential Sweatshirt - Lacivert - View 2" },
+    { src: "/images/img2.png", alt: "Essential Sweatshirt - Lacivert - View 1" },
+    { src: "/images/img1.png", alt: "Essential Sweatshirt - Lacivert - View 2" },
   ]
 
   const whiteImages = [
@@ -63,6 +71,55 @@ export default function ProductHero() {
     const y = ((e.clientY - rect.top) / rect.height) * 100
     setZoomPosition({ x, y })
   }
+
+  const handleAddToCart = () => {
+    if (!selectedSize) return
+
+    setIsAdding(true)
+    
+    // Generate unique ID for cart item (color + size combination)
+    const itemId = `sweatshirt-${selectedColor}-${selectedSize}`
+    const colorName = selectedColor === "navy" ? "Lacivert" : "Beyaz"
+    const mainImage = selectedColor === "navy" ? "/images/img2.png" : "/images/img3.PNG"
+
+    addItem({
+      id: itemId,
+      name: "Essential Oversize Sweatshirt",
+      price: 899,
+      image: mainImage,
+      size: selectedSize,
+      color: colorName,
+      quantity: 1,
+    })
+
+    // Show toast and reset button state
+    setTimeout(() => {
+      setIsAdding(false)
+      setShowToast(true)
+    }, 300)
+  }
+
+  const handleToggleWishlist = () => {
+    if (!selectedSize) return
+
+    const itemId = `sweatshirt-${selectedColor}-${selectedSize}`
+    const colorName = selectedColor === "navy" ? "Lacivert" : "Beyaz"
+    const mainImage = selectedColor === "navy" ? "/images/img2.png" : "/images/img3.PNG"
+
+    toggleItem({
+      id: itemId,
+      name: "Essential Oversize Sweatshirt",
+      price: 899,
+      image: mainImage,
+      size: selectedSize,
+      color: colorName,
+    })
+
+    setShowWishlistToast(true)
+  }
+
+  const currentWishlistId = selectedSize ? `sweatshirt-${selectedColor}-${selectedSize}` : null
+  const isWishlisted = currentWishlistId ? isInWishlist(currentWishlistId) : false
 
   return (
     <section className="bg-white">
@@ -154,6 +211,13 @@ export default function ProductHero() {
               <span className="text-3xl md:text-4xl font-bold text-[#0A1A2F]">₺899</span>
             </div>
 
+            {/* Stock Status */}
+            <div className="flex items-center gap-2 text-sm">
+              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-green-700 font-semibold">Stokta var</span>
+              <span className="text-gray-500">(Son {Math.floor(Math.random() * 5) + 1} adet)</span>
+            </div>
+
             {/* Color Selector */}
             <div>
               <label className="text-sm font-semibold text-gray-700 mb-3 block">Renk</label>
@@ -215,20 +279,48 @@ export default function ProductHero() {
 
             {/* CTAs */}
             <div className="space-y-3 pt-4">
-              <Button
-                size="lg"
-                className="w-full bg-[#FACC15] text-[#0A1A2F] hover:bg-[#FACC15]/90 text-base py-6 font-bold rounded-none shadow-lg hover:shadow-xl transition-all duration-300"
-                disabled={!selectedSize}
+              <motion.div
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.1 }}
               >
-                {selectedSize ? "Sepete Ekle - ₺899" : "Beden Seçin"}
-              </Button>
-              <Button
-                size="lg"
-                className="w-full bg-transparent border-2 border-[#0A1A2F] text-[#0A1A2F] hover:bg-[#0A1A2F] hover:text-white py-6 font-semibold rounded-none transition-all duration-300"
-              >
-                <Heart className="w-5 h-5 mr-2" />
-                Favorilere Ekle
-              </Button>
+                <Button
+                  size="lg"
+                  onClick={handleAddToCart}
+                  className="w-full bg-[#FACC15] text-[#0A1A2F] hover:bg-[#FACC15]/90 text-base py-6 font-bold rounded-none shadow-lg hover:shadow-xl transition-all duration-300"
+                  disabled={!selectedSize || isAdding}
+                >
+                  {isAdding ? (
+                    <span className="flex items-center gap-2">
+                      <motion.span
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 0.6, repeat: Infinity, ease: "linear" }}
+                      >
+                        ⏳
+                      </motion.span>
+                      Ekleniyor...
+                    </span>
+                  ) : selectedSize ? (
+                    "Sepete Ekle - ₺899"
+                  ) : (
+                    "Beden Seçin"
+                  )}
+                </Button>
+              </motion.div>
+              <motion.div whileTap={{ scale: 0.98 }}>
+                <Button
+                  size="lg"
+                  onClick={handleToggleWishlist}
+                  disabled={!selectedSize}
+                  className={`w-full border-2 py-6 font-semibold rounded-none transition-all duration-300 ${
+                    isWishlisted
+                      ? "bg-[#0A1A2F] border-[#0A1A2F] text-white"
+                      : "bg-transparent border-[#0A1A2F] text-[#0A1A2F] hover:bg-[#0A1A2F] hover:text-white"
+                  }`}
+                >
+                  <Heart className={`w-5 h-5 mr-2 ${isWishlisted ? "fill-current" : ""}`} />
+                  {isWishlisted ? "Favorilerden Çıkar" : "Favorilere Ekle"}
+                </Button>
+              </motion.div>
             </div>
 
             {/* Quick Info */}
@@ -240,6 +332,17 @@ export default function ProductHero() {
           </div>
         </div>
       </div>
+      <Toast
+        message="Ürün sepete eklendi"
+        isVisible={showToast}
+        onClose={() => setShowToast(false)}
+        showCartButton={true}
+      />
+      <Toast
+        message={isWishlisted ? "Favorilerden çıkarıldı" : "Favorilere eklendi"}
+        isVisible={showWishlistToast}
+        onClose={() => setShowWishlistToast(false)}
+      />
     </section>
   )
 }

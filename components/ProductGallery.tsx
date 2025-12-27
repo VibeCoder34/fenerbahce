@@ -34,11 +34,11 @@ export default function ProductGallery({ colorVariant }: ProductGalleryProps) {
 
   const navyImages = [
     {
-      src: "/images/img1.png",
+      src: "/images/img2.png",
       alt: "Essential - Lacivert - View 1",
     },
     {
-      src: "/images/img2.png",
+      src: "/images/img1.png",
       alt: "Essential - Lacivert - View 2",
     },
   ]

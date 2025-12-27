@@ -12,7 +12,7 @@ export default function ConversionHero() {
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/img1.png"
+          src="/images/img2.png"
           alt="Fenerbahçe Essential Sweatshirt"
           fill
           className="object-cover opacity-30"
@@ -98,7 +98,7 @@ export default function ConversionHero() {
           >
             <div className="relative aspect-[3/4] w-full max-w-md mx-auto">
               <Image
-                src="/images/img1.png"
+                src="/images/img2.png"
                 alt="Essential Oversize Sweatshirt - Lacivert"
                 fill
                 className="object-cover"

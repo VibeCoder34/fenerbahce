@@ -9,7 +9,7 @@ export default function LifestyleSection() {
         {/* Lifestyle Image */}
         <div className="relative w-full aspect-[16/10] mb-8 md:mb-12">
           <Image
-            src="/images/img1.png"
+            src="/images/img2.png"
             alt="Essential Sweatshirt Lifestyle"
             fill
             className="object-cover"
